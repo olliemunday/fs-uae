@@ -62,6 +62,8 @@ using namespace std;
 #define SAHF_SETO_PROFITABLE
 #elif defined(__powerpc__) || defined(_M_PPC)
 #define CPU_powerpc 1
+#elif defined(__EMSCRIPTEN__)
+#define CPU_wasm32 1
 #else
 #error unrecognized CPU type
 #endif

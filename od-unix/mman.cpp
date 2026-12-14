@@ -14,7 +14,11 @@
 void host_mman_get_memory(uae_u64 *totalphys, uae_u64 *total, bool *os_64bit)
 {
     uae_u64 phys = 0;
-#if defined(__APPLE__)
+#if defined(__EMSCRIPTEN__)
+    /* Report 16 MB, so preinit_shm() reserves the 17 MB minimum of natmem
+       (Emscripten's mmap allocates for real; a 24-bit A500 needs no more). */
+    phys = 16 * 1024 * 1024;
+#elif defined(__APPLE__)
     int mib[2] = { CTL_HW, HW_MEMSIZE };
     size_t len = sizeof phys;
     if (sysctl(mib, 2, &phys, &len, NULL, 0) != 0) {

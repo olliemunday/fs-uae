@@ -78,12 +78,22 @@ int machdep_init(void)
 
 int sleep_resolution;
 
+#ifdef __EMSCRIPTEN__
+/* Web host (amiga-emulation/vm/src/uae_web.cpp): workerApi.sleep, then the page's input. */
+extern "C" void uae_web_sleep(double seconds);
+#endif
+
 int sleep_millis(int ms)
 {
     if (ms <= 0) {
         unix_host_check_quit();
         return 0;
     }
+#ifdef __EMSCRIPTEN__
+    uae_web_sleep(ms / 1000.0);
+    unix_host_check_quit();
+    return 0;
+#endif
     struct timespec ts;
     ts.tv_sec = ms / 1000;
     ts.tv_nsec = (ms % 1000) * 1000000;
@@ -117,6 +127,11 @@ int target_sleep_nanos(int ns)
         unix_host_check_quit();
         return 0;
     }
+#ifdef __EMSCRIPTEN__
+    uae_web_sleep(ns / 1e9);
+    unix_host_check_quit();
+    return 0;
+#endif
     struct timespec ts;
     ts.tv_sec = ns / 1000000000;
     ts.tv_nsec = ns % 1000000000;
